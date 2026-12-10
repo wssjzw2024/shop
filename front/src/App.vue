@@ -1,22 +1,38 @@
 <script setup lang="ts">
-const productName = '轻便帆布包'
-const price = 89
+const products = [
+  {
+    id: 1,
+    name: '轻便帆布包',
+    price: 89,
+    image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=640',
+  },
+  {
+    id: 2,
+    name: '日常手提包',
+    price: 129,
+    image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=640',
+  },
+  {
+    id: 3,
+    name: '旅行收纳包',
+    price: 59,
+    image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=640',
+  },
+]
 </script>
 
 <template>
   <main class="page">
     <h1>欢迎来到我的小店</h1>
 
-    <section class="product">
-      <img
-        class="product-image"
-        src="https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=640"
-        alt="轻便帆布包"
-      />
-      <p class="label">本周商品</p>
-      <h2>{{ productName }}</h2>
-      <p class="price">¥{{ price }}</p>
-    </section>
+    <div class="product-list">
+      <section v-for="product in products" :key="product.id" class="product">
+        <img class="product-image" :src="product.image" :alt="product.name" />
+        <p class="label">本周商品</p>
+        <h2>{{ product.name }}</h2>
+        <p class="price">¥{{ product.price }}</p>
+      </section>
+    </div>
   </main>
 </template>
 
@@ -34,8 +50,14 @@ h1 {
   color: #365b48;
 }
 
+.product-list {
+  display: grid;
+  max-width: 1100px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+}
+
 .product {
-  max-width: 320px;
   padding: 24px;
   border-radius: 12px;
   background: white;
