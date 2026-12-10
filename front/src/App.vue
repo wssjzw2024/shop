@@ -8,6 +8,11 @@ const price = 89
     <h1>欢迎来到我的小店</h1>
 
     <section class="product">
+      <img
+        class="product-image"
+        src="https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=640"
+        alt="轻便帆布包"
+      />
       <p class="label">本周商品</p>
       <h2>{{ productName }}</h2>
       <p class="price">¥{{ price }}</p>
@@ -34,6 +39,15 @@ h1 {
   padding: 24px;
   border-radius: 12px;
   background: white;
+}
+
+.product-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  object-fit: cover;
 }
 
 .label {
