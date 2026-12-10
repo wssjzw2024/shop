@@ -1,11 +1,54 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const productName = '轻便帆布包'
+const price = 89
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <main class="page">
+    <h1>欢迎来到我的小店</h1>
+
+    <section class="product">
+      <p class="label">本周商品</p>
+      <h2>{{ productName }}</h2>
+      <p class="price">¥{{ price }}</p>
+    </section>
+  </main>
 </template>
 
-<style scoped></style>
+<style scoped>
+.page {
+  min-height: 100vh;
+  padding: 48px 24px;
+  background: #f5f2eb;
+  color: #25251f;
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  margin: 0 0 32px;
+  color: #365b48;
+}
+
+.product {
+  max-width: 320px;
+  padding: 24px;
+  border-radius: 12px;
+  background: white;
+}
+
+.label {
+  margin: 0 0 8px;
+  color: #72766f;
+}
+
+.product h2 {
+  margin: 0 0 12px;
+}
+
+.price {
+  margin: 0;
+  color: #b34d32;
+  font-size: 24px;
+  font-weight: bold;
+}
+</style>
