@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import ProductDetailView from '../views/ProductDetailView.vue'
 import ProductListView from '../views/ProductListView.vue'
 
 const router = createRouter({
@@ -7,6 +8,10 @@ const router = createRouter({
     {
       path: '/',
       component: ProductListView,
+    },
+    {
+      path: '/products/:id',
+      component: ProductDetailView,
     },
   ],
 })
