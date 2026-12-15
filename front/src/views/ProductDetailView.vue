@@ -1,7 +1,22 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { products } from '../data/product'
+
+const route = useRoute()
+const product = computed(() =>
+  products.find((item) => item.id === Number(route.params.id)),
+)
+</script>
+
 <template>
   <main class="page">
-    <h1>商品详情路由已匹配</h1>
-    <p>当前地址中的商品编号是：{{ $route.params.id }}</p>
+    <section v-if="product" class="product">
+      <img class="product-image" :src="product.image" :alt="product.name" />
+      <h1>{{ product.name }}</h1>
+      <p class="price">¥{{ product.price }}</p>
+    </section>
+    <p v-else>没有找到这个商品。</p>
   </main>
 </template>
 
@@ -12,5 +27,28 @@
   background: #f5f2eb;
   color: #25251f;
   font-family: Arial, sans-serif;
+}
+
+.product {
+  max-width: 640px;
+  padding: 24px;
+  border-radius: 12px;
+  background: white;
+}
+
+.product-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.price {
+  margin: 0;
+  color: #b34d32;
+  font-size: 24px;
+  font-weight: bold;
 }
 </style>
