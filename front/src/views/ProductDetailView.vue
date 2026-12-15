@@ -11,6 +11,8 @@ const product = computed(() =>
 
 <template>
   <main class="page">
+    <RouterLink class="back-link" to="/">返回商品列表</RouterLink>
+
     <section v-if="product" class="product">
       <img class="product-image" :src="product.image" :alt="product.name" />
       <h1>{{ product.name }}</h1>
@@ -27,6 +29,12 @@ const product = computed(() =>
   background: #f5f2eb;
   color: #25251f;
   font-family: Arial, sans-serif;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #365b48;
 }
 
 .product {
