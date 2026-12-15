@@ -10,7 +10,11 @@ import { products } from '../data/product'
       <section v-for="product in products" :key="product.id" class="product">
         <img class="product-image" :src="product.image" :alt="product.name" />
         <p class="label">本周商品</p>
-        <h2>{{ product.name }}</h2>
+        <h2>
+          <RouterLink :to="`/products/${product.id}`">
+            {{ product.name }}
+          </RouterLink>
+        </h2>
         <p class="price">¥{{ product.price }}</p>
       </section>
     </div>
