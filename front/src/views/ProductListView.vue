@@ -1,13 +1,34 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import { products } from '../data/product'
+
+const selectedCategory = ref('全部')
+const categories = computed(() => [
+  '全部',
+  ...new Set(products.map((product) => product.category)),
+])
+const filteredProducts = computed(() =>
+  selectedCategory.value === '全部'
+    ? products
+    : products.filter((product) => product.category === selectedCategory.value),
+)
 </script>
 
 <template>
   <main class="page">
     <h1>欢迎来到我的小店</h1>
 
+    <div class="category-filter">
+      <label for="category">商品分类</label>
+      <select id="category" v-model="selectedCategory">
+        <option v-for="category in categories" :key="category" :value="category">
+          {{ category }}
+        </option>
+      </select>
+    </div>
+
     <div class="product-list">
-      <section v-for="product in products" :key="product.id" class="product">
+      <section v-for="product in filteredProducts" :key="product.id" class="product">
         <img class="product-image" :src="product.image" :alt="product.name" />
         <p class="category">{{ product.category }}</p>
         <h2>
@@ -33,6 +54,22 @@ import { products } from '../data/product'
 h1 {
   margin: 0 0 32px;
   color: #365b48;
+}
+
+.category-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.category-filter select {
+  padding: 8px 12px;
+  border: 1px solid #c8cec7;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  font: inherit;
 }
 
 .product-list {
