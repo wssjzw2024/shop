@@ -9,7 +9,7 @@ import { products } from '../data/product'
     <div class="product-list">
       <section v-for="product in products" :key="product.id" class="product">
         <img class="product-image" :src="product.image" :alt="product.name" />
-        <p class="label">本周商品</p>
+        <p class="category">{{ product.category }}</p>
         <h2>
           <RouterLink :to="`/products/${product.id}`">
             {{ product.name }}
@@ -57,7 +57,7 @@ h1 {
   object-fit: cover;
 }
 
-.label {
+.category {
   margin: 0 0 8px;
   color: #72766f;
 }
