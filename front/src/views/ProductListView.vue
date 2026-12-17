@@ -278,4 +278,39 @@ h1 {
   font-weight: bold;
   text-align: right;
 }
+
+@media (max-width: 640px) {
+  .page {
+    padding: 24px 16px;
+  }
+
+  .category-filter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .category-filter select,
+  .category-filter input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .product-list {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-panel {
+    padding: 16px;
+  }
+
+  .cart-item {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cart-actions {
+    justify-content: space-between;
+  }
+}
 </style>
