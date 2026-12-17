@@ -28,6 +28,9 @@ const cartProducts = computed(() =>
     return product ? [{ ...product, quantity: item.quantity }] : []
   }),
 )
+const cartTotal = computed(() =>
+  cartProducts.value.reduce((total, item) => total + item.price * item.quantity, 0),
+)
 </script>
 
 <template>
@@ -76,6 +79,7 @@ const cartProducts = computed(() =>
           <div>
             <h3>{{ item.name }}</h3>
             <p>单价：¥{{ item.price }}</p>
+            <p>小计：¥{{ (item.price * item.quantity).toFixed(2) }}</p>
           </div>
           <div class="cart-actions">
             <div class="quantity-controls" aria-label="调整商品数量">
@@ -106,6 +110,9 @@ const cartProducts = computed(() =>
           </div>
         </li>
       </ul>
+      <p v-if="cartProducts.length > 0" class="cart-total">
+        合计：¥{{ cartTotal.toFixed(2) }}
+      </p>
     </section>
   </main>
 </template>
@@ -260,5 +267,15 @@ h1 {
 .remove-button {
   border-color: #b34d32;
   color: #b34d32;
+}
+
+.cart-total {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #e4e7e2;
+  color: #b34d32;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: right;
 }
 </style>
