@@ -31,6 +31,14 @@ const cartProducts = computed(() =>
 const cartTotal = computed(() =>
   cartProducts.value.reduce((total, item) => total + item.price * item.quantity, 0),
 )
+
+function handleImageError(event: Event) {
+  const image = event.target as HTMLImageElement
+
+  if (!image.src.endsWith('/favicon.ico')) {
+    image.src = '/favicon.ico'
+  }
+}
 </script>
 
 <template>
@@ -56,7 +64,12 @@ const cartTotal = computed(() =>
 
     <div v-if="filteredProducts.length > 0" class="product-list">
       <section v-for="product in filteredProducts" :key="product.id" class="product">
-        <img class="product-image" :src="product.image" :alt="product.name" />
+        <img
+          class="product-image"
+          :src="product.image"
+          :alt="product.name"
+          @error="handleImageError"
+        />
         <p class="category">{{ product.category }}</p>
         <h2>
           <RouterLink :to="`/products/${product.id}`">

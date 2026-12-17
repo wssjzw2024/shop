@@ -7,6 +7,14 @@ const route = useRoute()
 const product = computed(() =>
   products.find((item) => item.id === Number(route.params.id)),
 )
+
+function handleImageError(event: Event) {
+  const image = event.target as HTMLImageElement
+
+  if (!image.src.endsWith('/favicon.ico')) {
+    image.src = '/favicon.ico'
+  }
+}
 </script>
 
 <template>
@@ -14,7 +22,12 @@ const product = computed(() =>
     <RouterLink class="back-link" to="/">返回商品列表</RouterLink>
 
     <section v-if="product" class="product">
-      <img class="product-image" :src="product.image" :alt="product.name" />
+      <img
+        class="product-image"
+        :src="product.image"
+        :alt="product.name"
+        @error="handleImageError"
+      />
       <h1>{{ product.name }}</h1>
       <p class="price">¥{{ product.price }}</p>
     </section>
