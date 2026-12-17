@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { products } from '../data/product'
+import { useCartStore } from '../stores/cart'
 
+const cart = useCartStore()
 const selectedCategory = ref('全部')
 const categories = computed(() => [
   '全部',
@@ -24,6 +26,7 @@ const filteredProducts = computed(() => {
 <template>
   <main class="page">
     <h1>欢迎来到我的小店</h1>
+    <p class="cart-count">购物车共 {{ cart.itemCount }} 件商品</p>
 
     <div class="category-filter">
       <label for="category">商品分类</label>
@@ -51,6 +54,9 @@ const filteredProducts = computed(() => {
           </RouterLink>
         </h2>
         <p class="price">¥{{ product.price }}</p>
+        <button class="add-to-cart" type="button" @click="cart.addProduct(product.id)">
+          加入购物车
+        </button>
       </section>
     </div>
     <p v-else class="empty-state" role="status">没有找到匹配的商品</p>
@@ -69,6 +75,11 @@ const filteredProducts = computed(() => {
 h1 {
   margin: 0 0 32px;
   color: #365b48;
+}
+
+.cart-count {
+  margin: -16px 0 24px;
+  color: #72766f;
 }
 
 .category-filter {
@@ -124,5 +135,16 @@ h1 {
   color: #b34d32;
   font-size: 24px;
   font-weight: bold;
+}
+
+.add-to-cart {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #365b48;
+  color: white;
+  cursor: pointer;
+  font: inherit;
 }
 </style>
