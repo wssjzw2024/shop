@@ -7,11 +7,18 @@ const categories = computed(() => [
   '全部',
   ...new Set(products.map((product) => product.category)),
 ])
-const filteredProducts = computed(() =>
-  selectedCategory.value === '全部'
-    ? products
-    : products.filter((product) => product.category === selectedCategory.value),
-)
+const searchKeyword = ref('')
+const filteredProducts = computed(() => {
+  const keyword = searchKeyword.value.trim().toLowerCase()
+
+  return products.filter((product) => {
+    const matchesCategory =
+      selectedCategory.value === '全部' || product.category === selectedCategory.value
+    const matchesKeyword = product.name.toLowerCase().includes(keyword)
+
+    return matchesCategory && matchesKeyword
+  })
+})
 </script>
 
 <template>
@@ -25,9 +32,16 @@ const filteredProducts = computed(() =>
           {{ category }}
         </option>
       </select>
+      <label for="product-search">搜索商品</label>
+      <input
+        id="product-search"
+        v-model="searchKeyword"
+        type="search"
+        placeholder="输入商品名称"
+      />
     </div>
 
-    <div class="product-list">
+    <div v-if="filteredProducts.length > 0" class="product-list">
       <section v-for="product in filteredProducts" :key="product.id" class="product">
         <img class="product-image" :src="product.image" :alt="product.name" />
         <p class="category">{{ product.category }}</p>
@@ -39,6 +53,7 @@ const filteredProducts = computed(() =>
         <p class="price">¥{{ product.price }}</p>
       </section>
     </div>
+    <p v-else class="empty-state" role="status">没有找到匹配的商品</p>
   </main>
 </template>
 
@@ -63,7 +78,8 @@ h1 {
   margin-bottom: 24px;
 }
 
-.category-filter select {
+.category-filter select,
+.category-filter input {
   padding: 8px 12px;
   border: 1px solid #c8cec7;
   border-radius: 6px;
