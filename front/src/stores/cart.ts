@@ -24,5 +24,23 @@ export const useCartStore = defineStore('cart', () => {
     items.value.push({ productId, quantity: 1 })
   }
 
-  return { items, itemCount, addProduct }
+  function decreaseProduct(productId: number) {
+    const existingItem = items.value.find((item) => item.productId === productId)
+
+    if (!existingItem || existingItem.quantity <= 1) {
+      return
+    }
+
+    existingItem.quantity -= 1
+  }
+
+  function removeProduct(productId: number) {
+    const itemIndex = items.value.findIndex((item) => item.productId === productId)
+
+    if (itemIndex >= 0) {
+      items.value.splice(itemIndex, 1)
+    }
+  }
+
+  return { items, itemCount, addProduct, decreaseProduct, removeProduct }
 })

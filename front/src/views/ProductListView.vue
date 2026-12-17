@@ -21,6 +21,13 @@ const filteredProducts = computed(() => {
     return matchesCategory && matchesKeyword
   })
 })
+const cartProducts = computed(() =>
+  cart.items.flatMap((item) => {
+    const product = products.find((product) => product.id === item.productId)
+
+    return product ? [{ ...product, quantity: item.quantity }] : []
+  }),
+)
 </script>
 
 <template>
@@ -60,6 +67,46 @@ const filteredProducts = computed(() => {
       </section>
     </div>
     <p v-else class="empty-state" role="status">没有找到匹配的商品</p>
+
+    <section class="cart-panel" aria-labelledby="cart-title">
+      <h2 id="cart-title">购物车</h2>
+      <p v-if="cartProducts.length === 0" class="empty-state">购物车还是空的</p>
+      <ul v-else class="cart-list">
+        <li v-for="item in cartProducts" :key="item.id" class="cart-item">
+          <div>
+            <h3>{{ item.name }}</h3>
+            <p>单价：¥{{ item.price }}</p>
+          </div>
+          <div class="cart-actions">
+            <div class="quantity-controls" aria-label="调整商品数量">
+              <button
+                type="button"
+                :disabled="item.quantity === 1"
+                :aria-label="`减少${item.name}数量`"
+                @click="cart.decreaseProduct(item.id)"
+              >
+                −
+              </button>
+              <span>{{ item.quantity }}</span>
+              <button
+                type="button"
+                :aria-label="`增加${item.name}数量`"
+                @click="cart.addProduct(item.id)"
+              >
+                +
+              </button>
+            </div>
+            <button
+              class="remove-button"
+              type="button"
+              @click="cart.removeProduct(item.id)"
+            >
+              移除
+            </button>
+          </div>
+        </li>
+      </ul>
+    </section>
   </main>
 </template>
 
@@ -146,5 +193,72 @@ h1 {
   color: white;
   cursor: pointer;
   font: inherit;
+}
+
+.cart-panel {
+  max-width: 1100px;
+  margin-top: 40px;
+  padding: 24px;
+  border-radius: 12px;
+  background: white;
+}
+
+.cart-panel h2 {
+  margin: 0 0 16px;
+}
+
+.cart-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e4e7e2;
+}
+
+.cart-item h3,
+.cart-item p {
+  margin: 0;
+}
+
+.cart-item p {
+  margin-top: 6px;
+  color: #72766f;
+}
+
+.cart-actions,
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quantity-controls button,
+.remove-button {
+  padding: 6px 10px;
+  border: 1px solid #c8cec7;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.quantity-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.remove-button {
+  border-color: #b34d32;
+  color: #b34d32;
 }
 </style>
