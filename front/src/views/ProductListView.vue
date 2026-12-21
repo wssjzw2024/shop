@@ -5,15 +5,27 @@ import { useCartStore } from '../stores/cart'
 
 const cart = useCartStore()
 const selectedCategory = ref('全部')
+const validProducts = computed(() =>
+  products.filter(
+    (product) =>
+      Number.isInteger(product.id) &&
+      product.id > 0 &&
+      product.name.trim().length > 0 &&
+      product.category.trim().length > 0 &&
+      Number.isFinite(product.price) &&
+      product.price >= 0 &&
+      product.image.trim().length > 0,
+  ),
+)
 const categories = computed(() => [
   '全部',
-  ...new Set(products.map((product) => product.category)),
+  ...new Set(validProducts.value.map((product) => product.category)),
 ])
 const searchKeyword = ref('')
 const filteredProducts = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase()
 
-  return products.filter((product) => {
+  return validProducts.value.filter((product) => {
     const matchesCategory =
       selectedCategory.value === '全部' || product.category === selectedCategory.value
     const matchesKeyword = product.name.toLowerCase().includes(keyword)
@@ -62,7 +74,13 @@ function handleImageError(event: Event) {
       />
     </div>
 
-    <div v-if="filteredProducts.length > 0" class="product-list">
+    <p v-if="products.length === 0" class="empty-state" role="status">
+      暂无商品
+    </p>
+    <p v-else-if="validProducts.length === 0" class="empty-state" role="alert">
+      商品数据异常，暂时无法展示
+    </p>
+    <div v-else-if="filteredProducts.length > 0" class="product-list">
       <section v-for="product in filteredProducts" :key="product.id" class="product">
         <img
           class="product-image"
