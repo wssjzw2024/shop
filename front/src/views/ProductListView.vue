@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { products } from '../data/product'
+import { computed, onMounted, ref } from 'vue'
+import { fetchProducts, type Product } from '../api/products'
 import { useCartStore } from '../stores/cart'
 
 const cart = useCartStore()
+const products = ref<Product[]>([])
+const isLoading = ref(true)
+const loadError = ref('')
 const selectedCategory = ref('全部')
 const validProducts = computed(() =>
-  products.filter(
+  products.value.filter(
     (product) =>
       Number.isInteger(product.id) &&
       product.id > 0 &&
@@ -35,11 +38,26 @@ const filteredProducts = computed(() => {
 })
 const cartProducts = computed(() =>
   cart.items.flatMap((item) => {
-    const product = products.find((product) => product.id === item.productId)
+    const product = products.value.find((product) => product.id === item.productId)
 
     return product ? [{ ...product, quantity: item.quantity }] : []
   }),
 )
+
+async function loadProducts() {
+  isLoading.value = true
+  loadError.value = ''
+
+  try {
+    products.value = await fetchProducts()
+  } catch {
+    loadError.value = '商品加载失败，请检查后端服务后重试。'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+onMounted(loadProducts)
 const cartTotal = computed(() =>
   cartProducts.value.reduce((total, item) => total + item.price * item.quantity, 0),
 )
@@ -74,7 +92,9 @@ function handleImageError(event: Event) {
       />
     </div>
 
-    <p v-if="products.length === 0" class="empty-state" role="status">
+    <p v-if="isLoading" class="empty-state" role="status">正在加载商品…</p>
+    <p v-else-if="loadError" class="empty-state" role="alert">{{ loadError }}</p>
+    <p v-else-if="products.length === 0" class="empty-state" role="status">
       暂无商品
     </p>
     <p v-else-if="validProducts.length === 0" class="empty-state" role="alert">

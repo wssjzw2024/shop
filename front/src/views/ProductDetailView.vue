@@ -1,11 +1,29 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { products } from '../data/product'
+import { fetchProduct, type Product } from '../api/products'
 
 const route = useRoute()
-const product = computed(() =>
-  products.find((item) => item.id === Number(route.params.id)),
+const product = ref<Product | null>(null)
+const isLoading = ref(true)
+const loadError = ref('')
+
+watch(
+  () => route.params.id,
+  async (id) => {
+    product.value = null
+    loadError.value = ''
+    isLoading.value = true
+
+    try {
+      product.value = await fetchProduct(Number(id))
+    } catch {
+      loadError.value = '没有找到这个商品，或商品服务暂时不可用。'
+    } finally {
+      isLoading.value = false
+    }
+  },
+  { immediate: true },
 )
 
 function handleImageError(event: Event) {
@@ -21,7 +39,9 @@ function handleImageError(event: Event) {
   <main class="page">
     <RouterLink class="back-link" to="/">返回商品列表</RouterLink>
 
-    <section v-if="product" class="product">
+    <p v-if="isLoading" role="status">正在加载商品…</p>
+    <p v-else-if="loadError" role="alert">{{ loadError }}</p>
+    <section v-else-if="product" class="product">
       <img
         class="product-image"
         :src="product.image"
@@ -31,7 +51,7 @@ function handleImageError(event: Event) {
       <h1>{{ product.name }}</h1>
       <p class="price">¥{{ product.price }}</p>
     </section>
-    <p v-else>没有找到这个商品。</p>
+    <p v-else role="alert">商品数据暂时不可用。</p>
   </main>
 </template>
 

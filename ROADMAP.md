@@ -36,7 +36,7 @@ Vue 3、TypeScript、Vite、Vue Router、Pinia、Element Plus、Axios、组件�
 
 ## 阶段二：单体应用与核心交易闭环
 
-状态：未开始
+状态：进行中
 
 ### 业务目标
 
@@ -44,7 +44,7 @@ Vue 3、TypeScript、Vite、Vue Router、Pinia、Element Plus、Axios、组件�
 
 ### 功能范围
 
-1. **MVP**：Spring Boot 提供商品列表和详情接口，前端接入接口，商品数据先由后端模拟提供。
+1. **MVP**：Spring Boot 提供商品列表和详情接口，前端接入接口，商品数据先由后端模拟提供（接口已建立，前端接入进行中）。
 2. **迭代**：接入 MySQL，持久化商品和分类，加入分页、筛选和数据校验。
 3. **迭代**：加入注册、登录和身份认证，再把购物车保存到数据库。
 4. **迭代**：支持创建订单和查看订单，保存商品快照。
