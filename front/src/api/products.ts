@@ -20,11 +20,6 @@ const api = axios.create({
   baseURL: 'http://localhost:8080/api',
 })
 
-export async function fetchProducts(): Promise<Product[]> {
-  const response = await api.get<Product[]>('/products')
-  return response.data
-}
-
 export async function fetchProductPage(page: number, size: number): Promise<ProductPage> {
   const response = await api.get<ProductPage>('/products', {
     params: { page, size },

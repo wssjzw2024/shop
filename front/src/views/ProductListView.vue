@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { fetchProductPage, fetchProducts, type Product } from '../api/products'
+import { fetchProduct, fetchProductPage, type Product } from '../api/products'
 import { useCartStore } from '../stores/cart'
 
 const cart = useCartStore()
 const products = ref<Product[]>([])
-const cartCatalog = ref<Product[]>([])
+const cartCatalog = ref(new Map<number, Product>())
+const isCartLoading = ref(cart.items.length > 0)
 const currentPage = ref(1)
 const pageSize = 2
 const totalProducts = ref(0)
@@ -26,8 +27,11 @@ const validProducts = computed(() =>
   ),
 )
 const categories = computed(() => [
-  '全部',
-  ...new Set(validProducts.value.map((product) => product.category)),
+  ...new Set([
+    '全部',
+    selectedCategory.value,
+    ...validProducts.value.map((product) => product.category),
+  ]),
 ])
 const searchKeyword = ref('')
 const filteredProducts = computed(() => {
@@ -43,7 +47,7 @@ const filteredProducts = computed(() => {
 })
 const cartProducts = computed(() =>
   cart.items.flatMap((item) => {
-    const product = cartCatalog.value.find((product) => product.id === item.productId)
+    const product = cartCatalog.value.get(item.productId)
 
     return product ? [{ ...product, quantity: item.quantity }] : []
   }),
@@ -54,12 +58,11 @@ async function loadProducts(page = currentPage.value) {
   loadError.value = ''
 
   try {
-    const [pageResult, allProducts] = await Promise.all([
-      fetchProductPage(page, pageSize),
-      fetchProducts(),
-    ])
+    const pageResult = await fetchProductPage(page, pageSize)
     products.value = pageResult.items
-    cartCatalog.value = allProducts
+    for (const product of pageResult.items) {
+      cartCatalog.value.set(product.id, product)
+    }
     currentPage.value = pageResult.page
     totalProducts.value = pageResult.total
     totalPages.value = pageResult.totalPages
@@ -70,10 +73,23 @@ async function loadProducts(page = currentPage.value) {
   }
 }
 
-onMounted(loadProducts)
+onMounted(async () => {
+  await loadProducts()
+
+  const missingIds = new Set(
+    cart.items.map((item) => item.productId).filter((id) => !cartCatalog.value.has(id)),
+  )
+  const results = await Promise.allSettled(Array.from(missingIds, fetchProduct))
+  for (const result of results) {
+    if (result.status === 'fulfilled') {
+      cartCatalog.value.set(result.value.id, result.value)
+    }
+  }
+  isCartLoading.value = false
+})
 
 function changePage(page: number) {
-  if (page < 1 || page > totalPages.value || page === currentPage.value) {
+  if (isLoading.value || page < 1 || page > totalPages.value || page === currentPage.value) {
     return
   }
 
@@ -166,8 +182,12 @@ function handleImageError(event: Event) {
 
     <section class="cart-panel" aria-labelledby="cart-title">
       <h2 id="cart-title">购物车</h2>
-      <p v-if="cartProducts.length === 0" class="empty-state">购物车还是空的</p>
-      <ul v-else class="cart-list">
+      <p v-if="cart.items.length === 0" class="empty-state">购物车还是空的</p>
+      <p v-else-if="isCartLoading" class="empty-state" role="status">正在加载购物车商品…</p>
+      <p v-else-if="cartProducts.length < cart.items.length" class="empty-state" role="status">
+        部分购物车商品暂时无法显示
+      </p>
+      <ul v-if="cartProducts.length > 0" class="cart-list">
         <li v-for="item in cartProducts" :key="item.id" class="cart-item">
           <div>
             <h3>{{ item.name }}</h3>
