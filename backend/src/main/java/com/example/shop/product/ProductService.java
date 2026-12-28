@@ -24,4 +24,22 @@ public class ProductService {
     public Optional<Product> findById(long id) {
         return Optional.ofNullable(productMapper.selectById(id));
     }
+
+    public ProductPage findPage(int page, int size) {
+        long total = productMapper.selectCount(null);
+        long offset = (long) (page - 1) * size;
+        List<Product> products = productMapper.selectPageItems(offset, size);
+        long totalPages = Math.ceilDiv(total, size);
+
+        return new ProductPage(products, total, page, size, totalPages);
+    }
+
+    public record ProductPage(
+            List<Product> items,
+            long total,
+            int page,
+            int size,
+            long totalPages
+    ) {
+    }
 }

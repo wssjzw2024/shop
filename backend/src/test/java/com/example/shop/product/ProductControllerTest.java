@@ -1,6 +1,7 @@
 package com.example.shop.product;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -45,5 +46,51 @@ class ProductControllerTest {
 
         mockMvc.perform(get("/api/products/999"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void returnsArrayWhenPaginationIsOmitted() throws Exception {
+        given(productService.findAll()).willReturn(List.of());
+
+        mockMvc.perform(get("/api/products"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void defaultsToFirstPageWhenOnlySizeIsProvided() throws Exception {
+        given(productService.findPage(1, 2))
+                .willReturn(new ProductService.ProductPage(List.of(), 0, 1, 2, 0));
+
+        mockMvc.perform(get("/api/products").param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isArray())
+                .andExpect(jsonPath("$.total").value(0))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalPages").value(0));
+    }
+
+    @Test
+    void defaultsToTenItemsWhenOnlyPageIsProvided() throws Exception {
+        given(productService.findPage(2, 10))
+                .willReturn(new ProductService.ProductPage(List.of(), 0, 2, 10, 0));
+
+        mockMvc.perform(get("/api/products").param("page", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(2))
+                .andExpect(jsonPath("$.size").value(10));
+    }
+
+    @Test
+    void rejectsInvalidProductPageNumber() throws Exception {
+        mockMvc.perform(get("/api/products").param("page", "0"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsInvalidProductPageSize() throws Exception {
+        mockMvc.perform(get("/api/products").param("size", "101"))
+                .andExpect(status().isBadRequest());
     }
 }

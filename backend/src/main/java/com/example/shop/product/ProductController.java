@@ -1,10 +1,12 @@
 package com.example.shop.product;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,9 +21,23 @@ public class ProductController {
         this.productService = productService;
     }
 
-    @GetMapping
+    @GetMapping(params = {"!page", "!size"})
     public List<Product> findAll() {
         return productService.findAll();
+    }
+
+    @GetMapping
+    public ProductService.ProductPage findPage(
+            @RequestParam Optional<Integer> page,
+            @RequestParam Optional<Integer> size
+    ) {
+        int pageNumber = page.orElse(1);
+        int pageSize = size.orElse(10);
+        if (pageNumber < 1 || pageSize < 1 || pageSize > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "分页参数无效");
+        }
+
+        return productService.findPage(pageNumber, pageSize);
     }
 
     @GetMapping("/{id}")

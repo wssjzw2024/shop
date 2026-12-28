@@ -38,4 +38,24 @@ class ProductServiceTest {
     void returnsEmptyWhenProductDoesNotExist() {
         assertThat(productService.findById(999)).isEmpty();
     }
+
+    @Test
+    void returnsRequestedProductPage() {
+        ProductService.ProductPage result = productService.findPage(2, 2);
+
+        assertThat(result.items()).extracting(Product::getId).containsExactly(3L);
+        assertThat(result.total()).isEqualTo(3);
+        assertThat(result.page()).isEqualTo(2);
+        assertThat(result.size()).isEqualTo(2);
+        assertThat(result.totalPages()).isEqualTo(2);
+    }
+
+    @Test
+    void returnsNoItemsWhenPageIsBeyondLastPage() {
+        ProductService.ProductPage result = productService.findPage(3, 2);
+
+        assertThat(result.items()).isEmpty();
+        assertThat(result.total()).isEqualTo(3);
+        assertThat(result.totalPages()).isEqualTo(2);
+    }
 }
