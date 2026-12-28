@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { fetchProducts, type Product } from '../api/products'
+import { fetchProductPage, fetchProducts, type Product } from '../api/products'
 import { useCartStore } from '../stores/cart'
 
 const cart = useCartStore()
 const products = ref<Product[]>([])
+const cartCatalog = ref<Product[]>([])
+const currentPage = ref(1)
+const pageSize = 2
+const totalProducts = ref(0)
+const totalPages = ref(0)
 const isLoading = ref(true)
 const loadError = ref('')
 const selectedCategory = ref('全部')
@@ -38,18 +43,26 @@ const filteredProducts = computed(() => {
 })
 const cartProducts = computed(() =>
   cart.items.flatMap((item) => {
-    const product = products.value.find((product) => product.id === item.productId)
+    const product = cartCatalog.value.find((product) => product.id === item.productId)
 
     return product ? [{ ...product, quantity: item.quantity }] : []
   }),
 )
 
-async function loadProducts() {
+async function loadProducts(page = currentPage.value) {
   isLoading.value = true
   loadError.value = ''
 
   try {
-    products.value = await fetchProducts()
+    const [pageResult, allProducts] = await Promise.all([
+      fetchProductPage(page, pageSize),
+      fetchProducts(),
+    ])
+    products.value = pageResult.items
+    cartCatalog.value = allProducts
+    currentPage.value = pageResult.page
+    totalProducts.value = pageResult.total
+    totalPages.value = pageResult.totalPages
   } catch {
     loadError.value = '商品加载失败，请检查后端服务后重试。'
   } finally {
@@ -58,6 +71,14 @@ async function loadProducts() {
 }
 
 onMounted(loadProducts)
+
+function changePage(page: number) {
+  if (page < 1 || page > totalPages.value || page === currentPage.value) {
+    return
+  }
+
+  loadProducts(page)
+}
 const cartTotal = computed(() =>
   cartProducts.value.reduce((total, item) => total + item.price * item.quantity, 0),
 )
@@ -121,6 +142,27 @@ function handleImageError(event: Event) {
       </section>
     </div>
     <p v-else class="empty-state" role="status">没有找到匹配的商品</p>
+
+    <nav v-if="totalPages > 1" class="pagination" aria-label="商品列表分页">
+      <button
+        type="button"
+        :disabled="isLoading || currentPage === 1"
+        @click="changePage(currentPage - 1)"
+      >
+        上一页
+      </button>
+      <span>第 {{ currentPage }} / {{ totalPages }} 页，共 {{ totalProducts }} 件商品</span>
+      <button
+        type="button"
+        :disabled="isLoading || currentPage === totalPages"
+        @click="changePage(currentPage + 1)"
+      >
+        下一页
+      </button>
+    </nav>
+    <p v-else-if="totalProducts > 0" class="pagination-summary">
+      共 {{ totalProducts }} 件商品
+    </p>
 
     <section class="cart-panel" aria-labelledby="cart-title">
       <h2 id="cart-title">购物车</h2>
@@ -209,6 +251,35 @@ h1 {
   max-width: 1100px;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 24px;
+}
+
+.pagination,
+.pagination-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  max-width: 1100px;
+  margin-top: 24px;
+}
+
+.pagination button {
+  padding: 8px 12px;
+  border: 1px solid #c8cec7;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.pagination-summary {
+  color: #72766f;
 }
 
 .product {
@@ -348,6 +419,11 @@ h1 {
 
   .product-list {
     grid-template-columns: 1fr;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   .cart-panel {
