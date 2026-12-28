@@ -27,7 +27,7 @@ class ProductControllerTest {
     void returnsProductWhenItExists() throws Exception {
         given(productService.findById(1))
                 .willReturn(Optional.of(new Product(
-                        1,
+                        1L,
                         "轻便帆布包",
                         "通勤包",
                         new BigDecimal("89.00"),

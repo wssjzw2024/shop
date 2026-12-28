@@ -1,13 +1,41 @@
 # Shop backend
 
-商品浏览接口的 Spring Boot MVP。当前商品由 `ProductService` 中的内存模拟数据提供。
+商品浏览接口的 Spring Boot 单体后端。商品数据通过 MyBatis-Plus 从 MySQL 读取。
+
+## 环境
+
+需要 JDK 21、Maven 3.6.3 或更新版本，以及运行中的 MySQL。
+
+## 初始化数据库
+
+执行初始化脚本，创建 `shop` 数据库、`product` 表并写入三条示例商品：
+
+```bash
+mysql -u root -p < src/main/resources/db/init.sql
+```
+
+脚本可重复执行，已存在的示例商品会按 `id` 更新。
 
 ## 运行
 
-需要 JDK 21 和 Maven 3.6.3 或更新版本。
+通过环境变量传入数据库连接信息：
 
-```powershell
-mvn spring-boot:run
+```bash
+DB_USERNAME=root DB_PASSWORD=你的密码 mvn spring-boot:run
+```
+
+可配置的环境变量：
+
+- `DB_URL`：JDBC 地址，默认 `jdbc:mysql://localhost:3306/shop?...`
+- `DB_USERNAME`：数据库用户名，默认 `root`
+- `DB_PASSWORD`：数据库密码，默认空字符串
+
+## 测试
+
+测试使用 H2 内存数据库，不依赖本机 MySQL：
+
+```bash
+mvn test
 ```
 
 ## 接口
