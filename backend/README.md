@@ -8,7 +8,7 @@
 
 ## 初始化数据库
 
-执行初始化脚本，创建 `shop` 数据库、`product` 表并写入三条示例商品：
+执行初始化脚本，创建 `shop` 数据库、`category` 和 `product` 表，并写入三条示例分类与商品：
 
 ```bash
 mysql -u root -p < src/main/resources/db/init.sql
@@ -42,7 +42,7 @@ mvn test
 
 - `GET /api/products` 返回商品列表。
 - `GET /api/products?page=1&size=10&keyword=帆布&category=通勤包` 返回按商品 ID 排序的分页结果，支持商品名称关键词和分类筛选。筛选在分页前执行，`total` 和 `totalPages` 也只统计匹配商品。提供其中一个分页参数时，另一个分别默认取 `page=1` 或 `size=10`。页码从 1 开始，每页最多 100 条，搜索词最多 100 个字符，分类名称最多 50 个字符。参数无效时返回 HTTP 400。合法页码超出总页数时，`items` 为空数组。
-- `GET /api/products/categories` 返回商品分类名称列表。
+- `GET /api/categories` 返回分类对象列表，字段为 `id` 和 `name`。
 - `GET /api/products/{id}` 返回指定商品，商品不存在时返回 HTTP 404。
 
 本地 Vue 开发服务器 `http://localhost:5173` 可通过 CORS 访问这些 GET 接口。

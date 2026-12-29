@@ -33,6 +33,4 @@ public interface ProductMapper extends BaseMapper<Product> {
             """)
     long countFiltered(@Param("keyword") String keyword, @Param("category") String category);
 
-    @Select("SELECT DISTINCT category FROM product ORDER BY category")
-    List<String> selectCategories();
 }

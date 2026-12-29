@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import {
   fetchProduct,
-  fetchProductCategories,
+  fetchCategories,
   fetchProductPage,
   type Product,
 } from '../api/products'
@@ -77,10 +77,10 @@ async function loadProducts(page = currentPage.value) {
 }
 
 onMounted(async () => {
-  const categoryResults = await Promise.allSettled([fetchProductCategories()])
+  const categoryResults = await Promise.allSettled([fetchCategories()])
   const categoryResult = categoryResults[0]
   if (categoryResult.status === 'fulfilled') {
-    categories.value = ['全部', ...categoryResult.value]
+    categories.value = ['全部', ...categoryResult.value.map((category) => category.name)]
   }
 
   await loadProducts(1)

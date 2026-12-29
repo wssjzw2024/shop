@@ -45,11 +45,6 @@ public class ProductController {
         return productService.findPage(pageNumber, pageSize, keyword, category);
     }
 
-    @GetMapping("/categories")
-    public List<String> findCategories() {
-        return productService.findCategories();
-    }
-
     @GetMapping("/{id}")
     public Product findById(@PathVariable long id) {
         return productService.findById(id)

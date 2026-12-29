@@ -38,10 +38,6 @@ public class ProductService {
         return new ProductPage(products, total, page, size, totalPages);
     }
 
-    public List<String> findCategories() {
-        return productMapper.selectCategories();
-    }
-
     public record ProductPage(
             List<Product> items,
             long total,

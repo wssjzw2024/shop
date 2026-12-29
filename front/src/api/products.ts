@@ -32,8 +32,13 @@ export async function fetchProductPage(
   return response.data
 }
 
-export async function fetchProductCategories(): Promise<string[]> {
-  const response = await api.get<string[]>('/products/categories')
+export interface Category {
+  id: number
+  name: string
+}
+
+export async function fetchCategories(): Promise<Category[]> {
+  const response = await api.get<Category[]>('/categories')
   return response.data
 }
 
