@@ -29,7 +29,9 @@ public class ProductController {
     @GetMapping
     public ProductService.ProductPage findPage(
             @RequestParam Optional<Integer> page,
-            @RequestParam Optional<Integer> size
+            @RequestParam Optional<Integer> size,
+            @RequestParam(defaultValue = "") String keyword,
+            @RequestParam(defaultValue = "") String category
     ) {
         int pageNumber = page.orElse(1);
         int pageSize = size.orElse(10);
@@ -37,7 +39,12 @@ public class ProductController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "分页参数无效");
         }
 
-        return productService.findPage(pageNumber, pageSize);
+        return productService.findPage(pageNumber, pageSize, keyword, category);
+    }
+
+    @GetMapping("/categories")
+    public List<String> findCategories() {
+        return productService.findCategories();
     }
 
     @GetMapping("/{id}")

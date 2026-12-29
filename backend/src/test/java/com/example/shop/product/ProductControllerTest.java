@@ -59,7 +59,7 @@ class ProductControllerTest {
 
     @Test
     void defaultsToFirstPageWhenOnlySizeIsProvided() throws Exception {
-        given(productService.findPage(1, 2))
+        given(productService.findPage(1, 2, "", ""))
                 .willReturn(new ProductService.ProductPage(List.of(), 0, 1, 2, 0));
 
         mockMvc.perform(get("/api/products").param("size", "2"))
@@ -73,7 +73,7 @@ class ProductControllerTest {
 
     @Test
     void defaultsToTenItemsWhenOnlyPageIsProvided() throws Exception {
-        given(productService.findPage(2, 10))
+        given(productService.findPage(2, 10, "", ""))
                 .willReturn(new ProductService.ProductPage(List.of(), 0, 2, 10, 0));
 
         mockMvc.perform(get("/api/products").param("page", "2"))
@@ -92,5 +92,18 @@ class ProductControllerTest {
     void rejectsInvalidProductPageSize() throws Exception {
         mockMvc.perform(get("/api/products").param("size", "101"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void passesSearchFiltersToService() throws Exception {
+        given(productService.findPage(1, 2, "帆布", "通勤包"))
+                .willReturn(new ProductService.ProductPage(List.of(), 0, 1, 2, 0));
+
+        mockMvc.perform(get("/api/products")
+                        .param("page", "1")
+                        .param("size", "2")
+                        .param("keyword", "帆布")
+                        .param("category", "通勤包"))
+                .andExpect(status().isOk());
     }
 }

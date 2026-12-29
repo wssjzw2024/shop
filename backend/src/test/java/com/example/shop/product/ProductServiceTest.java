@@ -41,7 +41,7 @@ class ProductServiceTest {
 
     @Test
     void returnsRequestedProductPage() {
-        ProductService.ProductPage result = productService.findPage(2, 2);
+        ProductService.ProductPage result = productService.findPage(2, 2, "", "");
 
         assertThat(result.items()).extracting(Product::getId).containsExactly(3L);
         assertThat(result.total()).isEqualTo(3);
@@ -52,10 +52,19 @@ class ProductServiceTest {
 
     @Test
     void returnsNoItemsWhenPageIsBeyondLastPage() {
-        ProductService.ProductPage result = productService.findPage(3, 2);
+        ProductService.ProductPage result = productService.findPage(3, 2, "", "");
 
         assertThat(result.items()).isEmpty();
         assertThat(result.total()).isEqualTo(3);
         assertThat(result.totalPages()).isEqualTo(2);
+    }
+
+    @Test
+    void filtersProductsBeforeApplyingPagination() {
+        ProductService.ProductPage result = productService.findPage(1, 2, "帆布", "通勤包");
+
+        assertThat(result.items()).extracting(Product::getId).containsExactly(1L);
+        assertThat(result.total()).isEqualTo(1);
+        assertThat(result.totalPages()).isEqualTo(1);
     }
 }

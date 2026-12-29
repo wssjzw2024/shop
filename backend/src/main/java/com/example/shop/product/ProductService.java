@@ -25,13 +25,21 @@ public class ProductService {
         return Optional.ofNullable(productMapper.selectById(id));
     }
 
-    public ProductPage findPage(int page, int size) {
-        long total = productMapper.selectCount(null);
+    public ProductPage findPage(int page, int size, String keyword, String category) {
+        String normalizedKeyword = keyword == null ? "" : keyword.trim();
+        String normalizedCategory = category == null ? "" : category.trim();
+        long total = productMapper.countFiltered(normalizedKeyword, normalizedCategory);
         long offset = (long) (page - 1) * size;
-        List<Product> products = productMapper.selectPageItems(offset, size);
+        List<Product> products = productMapper.selectPageItems(
+                offset, size, normalizedKeyword, normalizedCategory
+        );
         long totalPages = Math.ceilDiv(total, size);
 
         return new ProductPage(products, total, page, size, totalPages);
+    }
+
+    public List<String> findCategories() {
+        return productMapper.selectCategories();
     }
 
     public record ProductPage(

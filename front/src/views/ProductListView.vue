@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { fetchProduct, fetchProductPage, type Product } from '../api/products'
+import { computed, onMounted, ref, watch } from 'vue'
+import {
+  fetchProduct,
+  fetchProductCategories,
+  fetchProductPage,
+  type Product,
+} from '../api/products'
 import { useCartStore } from '../stores/cart'
 
 const cart = useCartStore()
@@ -13,6 +18,7 @@ const totalProducts = ref(0)
 const totalPages = ref(0)
 const isLoading = ref(true)
 const loadError = ref('')
+let latestProductRequest = 0
 const selectedCategory = ref('全部')
 const validProducts = computed(() =>
   products.value.filter(
@@ -26,25 +32,8 @@ const validProducts = computed(() =>
       product.image.trim().length > 0,
   ),
 )
-const categories = computed(() => [
-  ...new Set([
-    '全部',
-    selectedCategory.value,
-    ...validProducts.value.map((product) => product.category),
-  ]),
-])
+const categories = ref(['全部'])
 const searchKeyword = ref('')
-const filteredProducts = computed(() => {
-  const keyword = searchKeyword.value.trim().toLowerCase()
-
-  return validProducts.value.filter((product) => {
-    const matchesCategory =
-      selectedCategory.value === '全部' || product.category === selectedCategory.value
-    const matchesKeyword = product.name.toLowerCase().includes(keyword)
-
-    return matchesCategory && matchesKeyword
-  })
-})
 const cartProducts = computed(() =>
   cart.items.flatMap((item) => {
     const product = cartCatalog.value.get(item.productId)
@@ -54,11 +43,21 @@ const cartProducts = computed(() =>
 )
 
 async function loadProducts(page = currentPage.value) {
+  const requestId = ++latestProductRequest
   isLoading.value = true
   loadError.value = ''
 
   try {
-    const pageResult = await fetchProductPage(page, pageSize)
+    const pageResult = await fetchProductPage(
+      page,
+      pageSize,
+      searchKeyword.value.trim(),
+      selectedCategory.value,
+    )
+    if (requestId !== latestProductRequest) {
+      return
+    }
+
     products.value = pageResult.items
     for (const product of pageResult.items) {
       cartCatalog.value.set(product.id, product)
@@ -67,14 +66,24 @@ async function loadProducts(page = currentPage.value) {
     totalProducts.value = pageResult.total
     totalPages.value = pageResult.totalPages
   } catch {
-    loadError.value = '商品加载失败，请检查后端服务后重试。'
+    if (requestId === latestProductRequest) {
+      loadError.value = '商品加载失败，请检查后端服务后重试。'
+    }
   } finally {
-    isLoading.value = false
+    if (requestId === latestProductRequest) {
+      isLoading.value = false
+    }
   }
 }
 
 onMounted(async () => {
-  await loadProducts()
+  const categoryResults = await Promise.allSettled([fetchProductCategories()])
+  const categoryResult = categoryResults[0]
+  if (categoryResult.status === 'fulfilled') {
+    categories.value = ['全部', ...categoryResult.value]
+  }
+
+  await loadProducts(1)
 
   const missingIds = new Set(
     cart.items.map((item) => item.productId).filter((id) => !cartCatalog.value.has(id)),
@@ -86,6 +95,10 @@ onMounted(async () => {
     }
   }
   isCartLoading.value = false
+})
+
+watch([searchKeyword, selectedCategory], () => {
+  loadProducts(1)
 })
 
 function changePage(page: number) {
@@ -137,8 +150,8 @@ function handleImageError(event: Event) {
     <p v-else-if="validProducts.length === 0" class="empty-state" role="alert">
       商品数据异常，暂时无法展示
     </p>
-    <div v-else-if="filteredProducts.length > 0" class="product-list">
-      <section v-for="product in filteredProducts" :key="product.id" class="product">
+    <div v-else-if="validProducts.length > 0" class="product-list">
+      <section v-for="product in validProducts" :key="product.id" class="product">
         <img
           class="product-image"
           :src="product.image"
