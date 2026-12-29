@@ -50,12 +50,15 @@ class ProductControllerTest {
     }
 
     @Test
-    void returnsArrayWhenPaginationIsOmitted() throws Exception {
-        given(productService.findAll()).willReturn(List.of());
+    void defaultsToFirstPageWhenPaginationIsOmitted() throws Exception {
+        given(productService.findPage(1, 10, "", null))
+                .willReturn(new ProductService.ProductPage(List.of(), 0, 1, 10, 0));
 
         mockMvc.perform(get("/api/products"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.items").isArray())
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(10));
     }
 
     @Test
@@ -106,6 +109,19 @@ class ProductControllerTest {
                         .param("keyword", "帆布")
                         .param("categoryId", "1"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void appliesFiltersWhenPaginationParametersAreOmitted() throws Exception {
+        given(productService.findPage(1, 10, "帆布", 1L))
+                .willReturn(new ProductService.ProductPage(List.of(), 0, 1, 10, 0));
+
+        mockMvc.perform(get("/api/products")
+                        .param("keyword", "帆布")
+                        .param("categoryId", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(10));
     }
 
     @Test

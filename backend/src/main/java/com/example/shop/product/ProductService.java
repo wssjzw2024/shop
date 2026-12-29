@@ -14,10 +14,6 @@ public class ProductService {
         this.productMapper = productMapper;
     }
 
-    public List<Product> findAll() {
-        return productMapper.selectAllWithCategory();
-    }
-
     public Optional<Product> findById(long id) {
         return Optional.ofNullable(productMapper.selectByIdWithCategory(id));
     }

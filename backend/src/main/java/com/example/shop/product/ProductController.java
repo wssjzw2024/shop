@@ -1,6 +1,5 @@
 package com.example.shop.product;
 
-import java.util.List;
 import java.util.Optional;
 
 import jakarta.validation.constraints.Size;
@@ -20,11 +19,6 @@ public class ProductController {
 
     public ProductController(ProductService productService) {
         this.productService = productService;
-    }
-
-    @GetMapping(params = {"!page", "!size"})
-    public List<Product> findAll() {
-        return productService.findAll();
     }
 
     @GetMapping

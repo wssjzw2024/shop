@@ -16,13 +16,14 @@ class ProductServiceTest {
     private ProductService productService;
 
     @Test
-    void returnsAllProductsOrderedById() {
-        List<Product> products = productService.findAll();
+    void returnsFirstPageOrderedByIdWhenNoFiltersAreProvided() {
+        ProductService.ProductPage result = productService.findPage(1, 10, "", null);
 
-        assertThat(products).hasSize(3);
-        assertThat(products)
+        assertThat(result.items()).hasSize(3);
+        assertThat(result.items())
                 .extracting(Product::getId)
                 .containsExactly(1L, 2L, 3L);
+        assertThat(result.total()).isEqualTo(3);
     }
 
     @Test

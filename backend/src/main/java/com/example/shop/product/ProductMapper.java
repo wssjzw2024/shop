@@ -30,14 +30,6 @@ public interface ProductMapper extends BaseMapper<Product> {
             SELECT p.id, p.name, p.category_id AS categoryId, c.name AS category, p.price, p.image
             FROM product p
             JOIN category c ON c.id = p.category_id
-            ORDER BY p.id
-            """)
-    List<Product> selectAllWithCategory();
-
-    @Select("""
-            SELECT p.id, p.name, p.category_id AS categoryId, c.name AS category, p.price, p.image
-            FROM product p
-            JOIN category c ON c.id = p.category_id
             WHERE p.id = #{id}
             """)
     Product selectByIdWithCategory(@Param("id") long id);
