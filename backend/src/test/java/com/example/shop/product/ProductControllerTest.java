@@ -106,4 +106,26 @@ class ProductControllerTest {
                         .param("category", "通勤包"))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void rejectsKeywordLongerThanOneHundredCharacters() throws Exception {
+        String keyword = "a".repeat(101);
+
+        mockMvc.perform(get("/api/products")
+                        .param("page", "1")
+                        .param("size", "2")
+                        .param("keyword", keyword))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsCategoryLongerThanFiftyCharacters() throws Exception {
+        String category = "a".repeat(51);
+
+        mockMvc.perform(get("/api/products")
+                        .param("page", "1")
+                        .param("size", "2")
+                        .param("category", category))
+                .andExpect(status().isBadRequest());
+    }
 }

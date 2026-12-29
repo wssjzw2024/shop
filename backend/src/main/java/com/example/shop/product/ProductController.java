@@ -3,6 +3,7 @@ package com.example.shop.product;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,8 +31,10 @@ public class ProductController {
     public ProductService.ProductPage findPage(
             @RequestParam Optional<Integer> page,
             @RequestParam Optional<Integer> size,
-            @RequestParam(defaultValue = "") String keyword,
-            @RequestParam(defaultValue = "") String category
+            @RequestParam(defaultValue = "")
+            @Size(max = 100, message = "搜索词不能超过 100 个字符") String keyword,
+            @RequestParam(defaultValue = "")
+            @Size(max = 50, message = "分类名称不能超过 50 个字符") String category
     ) {
         int pageNumber = page.orElse(1);
         int pageSize = size.orElse(10);
