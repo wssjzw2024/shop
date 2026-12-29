@@ -3,7 +3,6 @@ package com.example.shop.product;
 import java.util.List;
 import java.util.Optional;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -16,22 +15,19 @@ public class ProductService {
     }
 
     public List<Product> findAll() {
-        return productMapper.selectList(
-                Wrappers.<Product>lambdaQuery().orderByAsc(Product::getId)
-        );
+        return productMapper.selectAllWithCategory();
     }
 
     public Optional<Product> findById(long id) {
-        return Optional.ofNullable(productMapper.selectById(id));
+        return Optional.ofNullable(productMapper.selectByIdWithCategory(id));
     }
 
-    public ProductPage findPage(int page, int size, String keyword, String category) {
+    public ProductPage findPage(int page, int size, String keyword, Long categoryId) {
         String normalizedKeyword = keyword == null ? "" : keyword.trim();
-        String normalizedCategory = category == null ? "" : category.trim();
-        long total = productMapper.countFiltered(normalizedKeyword, normalizedCategory);
+        long total = productMapper.countFiltered(normalizedKeyword, categoryId);
         long offset = (long) (page - 1) * size;
         List<Product> products = productMapper.selectPageItems(
-                offset, size, normalizedKeyword, normalizedCategory
+                offset, size, normalizedKeyword, categoryId
         );
         long totalPages = Math.ceilDiv(total, size);
 

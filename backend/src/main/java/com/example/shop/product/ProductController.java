@@ -33,8 +33,7 @@ public class ProductController {
             @RequestParam Optional<Integer> size,
             @RequestParam(defaultValue = "")
             @Size(max = 100, message = "搜索词不能超过 100 个字符") String keyword,
-            @RequestParam(defaultValue = "")
-            @Size(max = 50, message = "分类名称不能超过 50 个字符") String category
+            @RequestParam Optional<Long> categoryId
     ) {
         int pageNumber = page.orElse(1);
         int pageSize = size.orElse(10);
@@ -42,7 +41,11 @@ public class ProductController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "分页参数无效");
         }
 
-        return productService.findPage(pageNumber, pageSize, keyword, category);
+        if (categoryId.isPresent() && categoryId.get() < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "分类 ID 无效");
+        }
+
+        return productService.findPage(pageNumber, pageSize, keyword, categoryId.orElse(null));
     }
 
     @GetMapping("/{id}")

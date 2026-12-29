@@ -3,6 +3,7 @@ import axios from 'axios'
 export interface Product {
   id: number
   name: string
+  categoryId: number
   category: string
   price: number
   image: string
@@ -24,10 +25,10 @@ export async function fetchProductPage(
   page: number,
   size: number,
   keyword: string,
-  category: string,
+  categoryId: number | null,
 ): Promise<ProductPage> {
   const response = await api.get<ProductPage>('/products', {
-    params: { page, size, keyword, category: category === '全部' ? '' : category },
+    params: { page, size, keyword, categoryId: categoryId ?? undefined },
   })
   return response.data
 }

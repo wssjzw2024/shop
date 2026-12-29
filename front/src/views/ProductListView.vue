@@ -19,12 +19,14 @@ const totalPages = ref(0)
 const isLoading = ref(true)
 const loadError = ref('')
 let latestProductRequest = 0
-const selectedCategory = ref('全部')
+const selectedCategoryId = ref<number | null>(null)
 const validProducts = computed(() =>
   products.value.filter(
     (product) =>
       Number.isInteger(product.id) &&
       product.id > 0 &&
+      Number.isInteger(product.categoryId) &&
+      product.categoryId > 0 &&
       product.name.trim().length > 0 &&
       product.category.trim().length > 0 &&
       Number.isFinite(product.price) &&
@@ -32,7 +34,7 @@ const validProducts = computed(() =>
       product.image.trim().length > 0,
   ),
 )
-const categories = ref(['全部'])
+const categories = ref<Awaited<ReturnType<typeof fetchCategories>>>([])
 const searchKeyword = ref('')
 const cartProducts = computed(() =>
   cart.items.flatMap((item) => {
@@ -52,7 +54,7 @@ async function loadProducts(page = currentPage.value) {
       page,
       pageSize,
       searchKeyword.value.trim(),
-      selectedCategory.value,
+      selectedCategoryId.value,
     )
     if (requestId !== latestProductRequest) {
       return
@@ -80,7 +82,7 @@ onMounted(async () => {
   const categoryResults = await Promise.allSettled([fetchCategories()])
   const categoryResult = categoryResults[0]
   if (categoryResult.status === 'fulfilled') {
-    categories.value = ['全部', ...categoryResult.value.map((category) => category.name)]
+    categories.value = categoryResult.value
   }
 
   await loadProducts(1)
@@ -97,7 +99,7 @@ onMounted(async () => {
   isCartLoading.value = false
 })
 
-watch([searchKeyword, selectedCategory], () => {
+watch([searchKeyword, selectedCategoryId], () => {
   loadProducts(1)
 })
 
@@ -128,9 +130,10 @@ function handleImageError(event: Event) {
 
     <div class="category-filter">
       <label for="category">商品分类</label>
-      <select id="category" v-model="selectedCategory">
-        <option v-for="category in categories" :key="category" :value="category">
-          {{ category }}
+      <select id="category" v-model="selectedCategoryId">
+        <option :value="null">全部</option>
+        <option v-for="category in categories" :key="category.id" :value="category.id">
+          {{ category.name }}
         </option>
       </select>
       <label for="product-search">搜索商品</label>

@@ -9,7 +9,8 @@ CREATE TABLE category (
 CREATE TABLE product (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
-    category VARCHAR(50) NOT NULL,
+    category_id BIGINT NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
-    image VARCHAR(500) NOT NULL
+    image VARCHAR(500) NOT NULL,
+    CONSTRAINT fk_product_category FOREIGN KEY (category_id) REFERENCES category (id)
 );

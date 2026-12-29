@@ -12,6 +12,7 @@ public class Product {
     @TableId(type = IdType.AUTO)
     private Long id;
     private String name;
+    private Long categoryId;
     private String category;
     private BigDecimal price;
     private String image;
@@ -19,9 +20,10 @@ public class Product {
     public Product() {
     }
 
-    public Product(Long id, String name, String category, BigDecimal price, String image) {
+    public Product(Long id, String name, Long categoryId, String category, BigDecimal price, String image) {
         this.id = id;
         this.name = name;
+        this.categoryId = categoryId;
         this.category = category;
         this.price = price;
         this.image = image;
@@ -49,6 +51,14 @@ public class Product {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 
     public BigDecimal getPrice() {

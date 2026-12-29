@@ -30,6 +30,7 @@ class ProductServiceTest {
         Product product = productService.findById(1).orElseThrow();
 
         assertThat(product.getName()).isEqualTo("轻便帆布包");
+        assertThat(product.getCategoryId()).isEqualTo(1L);
         assertThat(product.getCategory()).isEqualTo("通勤包");
         assertThat(product.getPrice()).isEqualByComparingTo(new BigDecimal("89.00"));
     }
@@ -41,7 +42,7 @@ class ProductServiceTest {
 
     @Test
     void returnsRequestedProductPage() {
-        ProductService.ProductPage result = productService.findPage(2, 2, "", "");
+        ProductService.ProductPage result = productService.findPage(2, 2, "", null);
 
         assertThat(result.items()).extracting(Product::getId).containsExactly(3L);
         assertThat(result.total()).isEqualTo(3);
@@ -52,7 +53,7 @@ class ProductServiceTest {
 
     @Test
     void returnsNoItemsWhenPageIsBeyondLastPage() {
-        ProductService.ProductPage result = productService.findPage(3, 2, "", "");
+        ProductService.ProductPage result = productService.findPage(3, 2, "", null);
 
         assertThat(result.items()).isEmpty();
         assertThat(result.total()).isEqualTo(3);
@@ -61,9 +62,11 @@ class ProductServiceTest {
 
     @Test
     void filtersProductsBeforeApplyingPagination() {
-        ProductService.ProductPage result = productService.findPage(1, 2, "帆布", "通勤包");
+        ProductService.ProductPage result = productService.findPage(1, 2, "帆布", 1L);
 
         assertThat(result.items()).extracting(Product::getId).containsExactly(1L);
+        assertThat(result.items().getFirst().getCategoryId()).isEqualTo(1L);
+        assertThat(result.items().getFirst().getCategory()).isEqualTo("通勤包");
         assertThat(result.total()).isEqualTo(1);
         assertThat(result.totalPages()).isEqualTo(1);
     }

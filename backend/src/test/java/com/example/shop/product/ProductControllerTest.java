@@ -30,6 +30,7 @@ class ProductControllerTest {
                 .willReturn(Optional.of(new Product(
                         1L,
                         "轻便帆布包",
+                        1L,
                         "通勤包",
                         new BigDecimal("89.00"),
                         "https://example.com/bag.jpg"
@@ -59,7 +60,7 @@ class ProductControllerTest {
 
     @Test
     void defaultsToFirstPageWhenOnlySizeIsProvided() throws Exception {
-        given(productService.findPage(1, 2, "", ""))
+        given(productService.findPage(1, 2, "", null))
                 .willReturn(new ProductService.ProductPage(List.of(), 0, 1, 2, 0));
 
         mockMvc.perform(get("/api/products").param("size", "2"))
@@ -73,7 +74,7 @@ class ProductControllerTest {
 
     @Test
     void defaultsToTenItemsWhenOnlyPageIsProvided() throws Exception {
-        given(productService.findPage(2, 10, "", ""))
+        given(productService.findPage(2, 10, "", null))
                 .willReturn(new ProductService.ProductPage(List.of(), 0, 2, 10, 0));
 
         mockMvc.perform(get("/api/products").param("page", "2"))
@@ -96,15 +97,23 @@ class ProductControllerTest {
 
     @Test
     void passesSearchFiltersToService() throws Exception {
-        given(productService.findPage(1, 2, "帆布", "通勤包"))
+        given(productService.findPage(1, 2, "帆布", 1L))
                 .willReturn(new ProductService.ProductPage(List.of(), 0, 1, 2, 0));
 
         mockMvc.perform(get("/api/products")
                         .param("page", "1")
                         .param("size", "2")
                         .param("keyword", "帆布")
-                        .param("category", "通勤包"))
+                        .param("categoryId", "1"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void rejectsInvalidCategoryId() throws Exception {
+        mockMvc.perform(get("/api/products")
+                        .param("page", "1")
+                        .param("categoryId", "0"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -118,14 +127,4 @@ class ProductControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    @Test
-    void rejectsCategoryLongerThanFiftyCharacters() throws Exception {
-        String category = "a".repeat(51);
-
-        mockMvc.perform(get("/api/products")
-                        .param("page", "1")
-                        .param("size", "2")
-                        .param("category", category))
-                .andExpect(status().isBadRequest());
-    }
 }
